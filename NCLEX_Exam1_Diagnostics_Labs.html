@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>NCLEX-Style Exam 1: Diagnostic Testing + Labs (Hard)</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background:#f6f6f7; }
+  header { background:#111827; color:#fff; padding:16px 20px; }
+  header h1 { margin:0; font-size:18px; }
+  header .sub { opacity:0.85; font-size:12px; margin-top:6px; }
+  main { max-width: 980px; margin: 18px auto; padding: 0 14px 30px; }
+  .card { background:#fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 16px; margin-bottom: 12px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { background:#111827; color:#fff; border:none; border-radius: 8px; padding:10px 14px; cursor:pointer; }
+  .btn.secondary { background:#374151; }
+  .btn.danger { background:#b91c1c; }
+  .pill { display:inline-block; background:#eef2ff; color:#3730a3; padding:4px 8px; border-radius: 999px; font-size:12px; }
+  .timer { font-weight:700; font-variant-numeric: tabular-nums; }
+  .qstem { font-weight:600; }
+  .muted { color:#6b7280; font-size:12px; }
+  .opt { margin: 6px 0; }
+  .opt label { cursor:pointer; }
+  input[type="text"], input[type="number"] { padding: 8px; border:1px solid #d1d5db; border-radius:8px; width: 220px; }
+  details { margin-top:10px; }
+  summary { cursor:pointer; font-weight:600; }
+  .score { font-size:18px; font-weight:800; }
+  .good { color:#047857; }
+  .bad { color:#b91c1c; }
+  .stickybar { position: sticky; top:0; z-index: 5; }
+  .progress { height: 8px; background:#e5e7eb; border-radius:999px; overflow:hidden; }
+  .progress > div { height: 100%; background:#111827; width:0%; }
+</style>
+</head>
+<body>
+<header class="stickybar">
+  <div class="row" style="align-items:center; justify-content:space-between;">
+    <div>
+      <h1>NCLEX-Style Exam 1: Diagnostic Testing + Labs (Hard)</h1>
+      <div class="sub">Timed NCLEX-style exam • Works offline on Mac (Safari/Chrome)</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="pill">Time left: <span id="timer" class="timer">--:--</span></div>
+      <div class="muted" id="status">Not started</div>
+    </div>
+  </div>
+  <div style="margin-top:10px" class="progress"><div id="progbar"></div></div>
+</header>
+
+<main>
+  <div class="card" id="startCard">
+    <div class="row" style="justify-content:space-between; align-items:flex-start;">
+      <div>
+        <div class="pill">50 questions</div>
+        <div class="pill" style="margin-left:6px">75 minutes</div>
+        <p style="margin-top:10px">
+          Instructions:
+          <ul>
+            <li>Answer all questions. SATA questions are all-or-nothing scoring.</li>
+            <li>Numeric questions: enter the value only (no units). Decimals allowed when needed.</li>
+            <li>When time expires, the exam auto-submits.</li>
+          </ul>
+        </p>
+      </div>
+      <button class="btn" id="startBtn">Start Exam</button>
+    </div>
+  </div>
+
+  <div id="examArea" style="display:none;"></div>
+
+  <div class="card" id="submitCard" style="display:none;">
+    <div class="row" style="justify-content:space-between; align-items:center;">
+      <div>
+        <div class="score" id="scoreLine"></div>
+        <div class="muted" id="scoreDetail"></div>
+      </div>
+      <div class="row">
+        <button class="btn secondary" id="toggleRationalesBtn">Show/Hide Answer Key + Rationales</button>
+        <button class="btn danger" id="resetBtn">Reset Exam</button>
+      </div>
+    </div>
+    <div id="rationales" style="display:none; margin-top:14px;"></div>
+  </div>
+</main>
+
+<script>
+const QUIZ = [{"type": "mcq", "stem": "A nurse is teaching a client how to collect a clean-catch (midstream) urine specimen for culture. Which instruction is essential to reduce contamination?", "options": ["Collect the first urine that comes out into the sterile cup.", "Clean the perineal area front to back using 3 towelettes, using each once.", "Void into the toilet, then pour urine from the hat into the sterile cup.", "Use a new bedpan; sterility is not required for culture."], "answer": 1, "rationale": "A clean-catch specimen is for culture and must be as free of contamination as possible; front-to-back cleansing using 3 towelettes (each used once) and collecting midstream into a sterile container reduces contamination. \ue200filecite\ue202turn3file0\ue202L1-L9\ue201", "points": 1}, {"type": "mcq", "stem": "A provider orders a timed 24-hour urine collection. Which action by the nurse is correct to START the collection?", "options": ["Save the first void and label it as the start time.", "Discard the first void, then collect all urine for the next 24 hours.", "Collect a random specimen, then refrigerate it for 24 hours.", "Clamp the Foley tubing for 30 minutes, then withdraw urine from the bag."], "answer": 1, "rationale": "To begin a 24-hour urine, the initial void is discarded and the time is recorded; then all urine for the next 24 hours is collected. Timed urine is nonsterile and usually refrigerated/preserved. \ue200filecite\ue202turn2file9\ue202L1-L10\ue201", "points": 1}, {"type": "mcq", "stem": "During a 24-hour urine collection, the client accidentally discards one void into the toilet. What is the nurse\u2019s best action?", "options": ["Continue the collection; document the missed void.", "Stop and restart the collection with a new start time.", "Add an extra 500 mL of sterile saline to compensate.", "Send the specimen anyway; the lab will correct the result."], "answer": 1, "rationale": "If any urine is missed/discarded, the 24-hour collection is inaccurate and typically must be restarted. \ue200filecite\ue202turn2file9\ue202L1-L6\ue201", "points": 1}, {"type": "mcq", "stem": "A client has an indwelling urinary catheter. A urine culture is ordered. Which technique is correct?", "options": ["Obtain urine from the drainage bag using clean technique.", "Disconnect the tubing and drain urine directly into a sterile cup.", "Clamp the tubing distal to the port for 30 minutes, then obtain urine from the sampling port using sterile technique.", "Milk the tubing toward the bag to speed urine flow, then sample from the bag."], "answer": 2, "rationale": "Catheter specimens are obtained from the closed drainage system using the sampling port with sterile technique; clamp distal to the port ~30 minutes to allow fresh urine to collect. \ue200filecite\ue202turn2file9\ue202L11-L18\ue201", "points": 1}, {"type": "sata", "stem": "The nurse is delegating specimen collection tasks to a UAP. Which tasks may the nurse delegate? (Select all that apply.)", "options": ["Capillary blood glucose testing", "Teaching the client how to cleanse the peri area for clean-catch urine", "Collecting a routine clean-voided urine specimen", "Collecting a stool specimen for guaiac (fecal occult blood) testing", "Obtaining a sterile urine specimen from an indwelling catheter port", "Collecting a sputum specimen obtained by suctioning"], "answer": [0, 2, 3], "rationale": "UAP may collect blood glucose testing, routine/timed/random voided urine, stool samples, and (non-suction) sputum samples. Education and any sterile technique (cultures from Foley ports, suctioning) are not delegated. \ue200filecite\ue202turn3file4\ue202L14-L20\ue201", "points": 1}, {"type": "mcq", "stem": "A client is scheduled for fecal occult blood (guaiac) testing. Which client statement requires follow-up because it can cause false-positive or inaccurate results if taken within 72 hours?", "options": ["\u201cI stopped my acetaminophen yesterday.\u201d", "\u201cI ate a steak and a spinach salad last night.\u201d", "\u201cI drank water and apple juice this morning.\u201d", "\u201cI had plain yogurt with breakfast.\u201d"], "answer": 1, "rationale": "Red meat and green leafy vegetables (plus several other items) can cause false positives if ingested within 72 hours before guaiac testing. \ue200filecite\ue202turn3file8\ue202L16-L19\ue201", "points": 1}, {"type": "sata", "stem": "Which foods/medications should the nurse instruct the client to avoid for 72 hours before a guaiac (fecal occult blood) test? (Select all that apply.)", "options": ["Red meat", "Green leafy vegetables", "Radishes/turnips", "Melon", "Vitamin C supplements", "Aspirin/NSAIDs", "Milk products"], "answer": [0, 1, 2, 3, 4, 5], "rationale": "Items listed as potential causes of false positives/inaccurate results include red meat, green leafy vegetables, radishes/turnip, melon, vitamin C, and aspirin/NSAIDs (also iron and potassium in the lecture). \ue200filecite\ue202turn3file8\ue202L16-L19\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is collecting a stool specimen for culture and sensitivity. Which action is appropriate?", "options": ["Collect stool from the toilet bowl as long as it is not watery.", "Dip a sterile swab into the specimen and place it into a sterile test tube using sterile technique; transport immediately.", "Place toilet tissue in the bedpan to absorb excess liquid stool before collecting.", "Mix the stool with urine so it is easier to pour into the specimen cup."], "answer": 1, "rationale": "Stool cultures require sterile technique with a sterile swab placed in a sterile tube and prompt transport. Specimens must not be contaminated with urine, toilet water, or tissue. \ue200filecite\ue202turn4file15\ue202L10-L14\ue201", "points": 1}, {"type": "mcq", "stem": "A client has had 3 watery stools in one day and a stool test for C. difficile is ordered. What additional action should the nurse implement while awaiting results?", "options": ["Airborne precautions", "Droplet precautions", "Contact precautions", "No isolation is needed until results return"], "answer": 2, "rationale": "For suspected C. diff (toxin presence testing, often after \u22653 watery stools/day), place the patient on contact precautions while waiting for results. \ue200filecite\ue202turn2file16\ue202L15-L20\ue201", "points": 1}, {"type": "mcq", "stem": "When collecting a routine clean-voided urine specimen for urinalysis, which statement is correct?", "options": ["It must be collected in a sterile container.", "First morning urine is preferred when possible.", "Menstruation does not affect the specimen.", "A minimum of 5 mL is required."], "answer": 1, "rationale": "A clean-voided urine for routine analysis is nonsterile; first morning urine is preferred; note if menstruating; minimum volume is about 30 mL (1 oz). \ue200filecite\ue202turn2file6\ue202L13-L29\ue201", "points": 1}, {"type": "mcq", "stem": "Which urinalysis value is within the normal reference range?", "options": ["Specific gravity 1.040", "Urine glucose: positive", "Urine ketones: none", "Urine WBC: 12 per hpf"], "answer": 2, "rationale": "Normal urinalysis includes ketones none, glucose negative, WBC \u22644, specific gravity 1.005\u20131.030. \ue200filecite\ue202turn4file8\ue202L7-L17\ue201", "points": 1}, {"type": "mcq", "stem": "A client\u2019s serum lab results show: Na 132 mEq/L, K 6.3 mEq/L, glucose 92 mg/dL. Which result is MOST concerning and requires immediate follow-up?", "options": ["Na 132", "K 6.3", "Glucose 92", "None; all are expected"], "answer": 1, "rationale": "Potassium >6.1 mEq/L is a critical value and can cause life-threatening dysrhythmias. \ue200filecite\ue202turn4file8\ue202L5-L7\ue201", "points": 1}, {"type": "sata", "stem": "A nurse suspects anemia. Which labs are most directly used to monitor anemia/blood loss? (Select all that apply.)", "options": ["Hemoglobin", "Hematocrit", "Platelets", "Troponin I", "Reticulocyte count"], "answer": [0, 1, 4], "rationale": "H&H (hemoglobin and hematocrit) monitor anemia/blood loss; reticulocyte count is part of anemia evaluation. \ue200filecite\ue202turn2file5\ue202L18-L20\ue201 \ue200filecite\ue202turn4file13\ue202L11-L13\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is preparing a client for an MRI. Which action is priority?", "options": ["Encourage the client to drink extra fluids afterward to flush contrast.", "Remove all medication patches and metal jewelry before the procedure.", "Position the client supine with knees flexed onto the abdomen.", "Apply firm pressure to the puncture site for 5 minutes after the test."], "answer": 1, "rationale": "MRI uses a magnetic field; metal devices/jewelry and medication patches must be removed to prevent harm (hot spots) and interference. \ue200filecite\ue202turn3file3\ue202L10-L15\ue201", "points": 1}, {"type": "mcq", "stem": "Which client history finding is a contraindication for MRI?", "options": ["Claustrophobia", "Implanted metal device", "Allergy to shellfish", "NPO status"], "answer": 1, "rationale": "MRI is not done on clients with implanted metal devices. Claustrophobia is a concern but can be managed with premedication. \ue200filecite\ue202turn3file2\ue202L20-L27\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is comparing CT and MRI. Which statement is accurate?", "options": ["CT uses magnetic fields and has no radiation exposure.", "MRI is typically faster than CT for a single body area.", "CT is an x-ray procedure that produces cross-sectional images.", "CT provides better contrast between normal and abnormal tissue than MRI."], "answer": 2, "rationale": "CT is a painless noninvasive x-ray procedure producing cross-sectional/3D images; MRI uses magnetic fields and offers better tissue contrast than CT. \ue200filecite\ue202turn2file0\ue202L1-L24\ue201", "points": 1}, {"type": "mcq", "stem": "A client returns from a sedated endoscopy. Which nursing action is the priority in the immediate post-procedure period?", "options": ["Offer clear liquids to prevent dehydration.", "Assess for return of protective airway reflexes before giving anything by mouth.", "Encourage ambulation to prevent constipation.", "Teach the client how to collect a stool specimen."], "answer": 1, "rationale": "After sedation/upper endoscopy with throat numbing, airway protection is priority\u2014assess gag/swallow before oral intake to reduce aspiration risk. \ue200filecite\ue202turn3file10\ue202L11-L13\ue201 \ue200filecite\ue202turn3file19\ue202L27-L30\ue201", "points": 1}, {"type": "mcq", "stem": "A client is undergoing a lumbar puncture. Which positioning is typically used to facilitate the procedure?", "options": ["Prone with arms extended overhead", "Supine with legs straight", "Side-lying with knees flexed toward the abdomen", "Trendelenburg position"], "answer": 2, "rationale": "For lumbar puncture, the client is positioned with knees flexed onto the abdomen to open intervertebral spaces. \ue200filecite\ue202turn3file3\ue202L25-L28\ue201", "points": 1}, {"type": "mcq", "stem": "Which procedure is considered an aspiration (withdrawal of abnormally collected fluid) rather than a tissue biopsy?", "options": ["Bone marrow biopsy", "Thoracentesis", "Liver biopsy", "Skin punch biopsy"], "answer": 1, "rationale": "Thoracentesis removes fluid from the thoracic cavity and is an aspiration procedure. \ue200filecite\ue202turn3file3\ue202L29-L31\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is teaching a client about capillary blood glucose monitoring. Which statement correctly differentiates capillary glucose from hemoglobin A1C?", "options": ["Capillary glucose reflects the average glucose over the last 2\u20133 months; A1C is the point-in-time value.", "Capillary glucose is the point-in-time value; A1C reflects the average over the last 2\u20133 months.", "Both are point-in-time values; the difference is the site of collection only.", "A1C is only used during acute illness; capillary glucose is for long-term management."], "answer": 1, "rationale": "Capillary blood glucose indicates the blood sugar at that exact moment; A1C reflects the average blood sugar over the last 2\u20133 months. \ue200filecite\ue202turn3file4\ue202L7-L13\ue201", "points": 1}, {"type": "mcq", "stem": "Which technique helps obtain an accurate capillary blood glucose specimen?", "options": ["Hold the finger above heart level to reduce bleeding.", "Wipe alcohol and puncture immediately while wet.", "Place the finger in a dependent position before puncture.", "Use the center of the fingertip pad because it is less painful."], "answer": 2, "rationale": "The lecture notes that the finger should be placed in a dependent position (promotes blood flow) when obtaining a capillary blood glucose. \ue200filecite\ue202turn3file4\ue202L34-L35\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is reviewing a basic metabolic panel (BMP). Which set of components best matches what is included in a BMP as taught?", "options": ["Electrolytes, carbon dioxide, glucose, and renal function", "Hgb, Hct, WBC differential, and platelets", "AST, ALT, albumin, and bilirubin", "Cholesterol, HDL, LDL, and triglycerides"], "answer": 0, "rationale": "BMP includes electrolytes, carbon dioxide, glucose, and renal function (BUN/creatinine). \ue200filecite\ue202turn2file5\ue202L34-L36\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is reviewing nutrition-related labs. Which interpretation is correct?", "options": ["Albumin reflects short-term nutrition over the last couple of weeks.", "Prealbumin reflects longer-term nutrition over the last few months.", "Albumin reflects longer-term nutrition; prealbumin reflects more recent (shorter-term) changes.", "Neither albumin nor prealbumin relates to nutrition."], "answer": 2, "rationale": "Albumin reflects longer-term nutrition, while prealbumin reflects more recent changes (last couple of weeks). \ue200filecite\ue202turn2file2\ue202L9-L12\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is planning care for a client who will receive arterial blood gases (ABGs). Which nursing action is essential after the arterial draw?", "options": ["Apply pressure for a minimum of 5 minutes (longer if on anticoagulants).", "Flush the artery with 10 mL normal saline.", "Place the sample in a sterile urine cup.", "Have the client void before the specimen is obtained."], "answer": 0, "rationale": "Arterial draws have higher bleeding risk; apply pressure for at least 5 minutes and longer if anticoagulated. \ue200filecite\ue202turn2file5\ue202L6-L7\ue201", "points": 1}, {"type": "num", "stem": "International time conversion: Convert 4:10 p.m. to military time (HHMM).", "options": [], "answer": "1610", "rationale": "4:10 p.m. = 16:10 in 24-hour time. \ue200filecite\ue202turn4file3\ue202L1-L4\ue201", "points": 1}, {"type": "num", "stem": "A patient is receiving continuous IV fluids. At 07:00 there were 300 mL remaining in the current 1 000 mL bag. A new bag was hung at 11:00. At 15:00 there were 700 mL left in the current bag. How many mL of IV fluid did the patient receive from 07:00\u201315:00?", "options": [], "answer": "600", "rationale": "07:00\u201311:00: the remaining 300 mL was infused. 11:00\u201315:00: from the new 1 000 mL bag, 300 mL infused (1 000 \u2212 700). Total intake = 300 + 300 = 600 mL. \ue200filecite\ue202turn4file7\ue202L29-L32\ue201", "points": 1}, {"type": "num", "stem": "Using the scenario above (07:00\u201315:00 total infused 600 mL), what was the average hourly rate in mL/hr over the 8-hour shift?", "options": [], "answer": "75", "rationale": "600 mL \u00f7 8 hr = 75 mL/hr. \ue200filecite\ue202turn4file7\ue202L29-L34\ue201", "points": 1}, {"type": "num", "stem": "An IV is infusing 125 mL/hr using tubing with a drop factor of 15 gtt/mL. What is the drip rate in gtt/min? (Round to the nearest whole drop.)", "options": [], "answer": "31", "rationale": "gtt/min = (mL/hr \u00d7 gtt/mL) \u00f7 60 = (125\u00d715)/60 = 1 875/60 = 31.25 \u2192 31 gtt/min.", "points": 1}, {"type": "mcq", "stem": "A nurse is preparing a client for a colonoscopy (direct visualization). Which preparation is expected?", "options": ["Clear liquids the day prior, NPO the night before, and bowel prep with laxative/enema", "NPO for 8 hours and drink barium immediately before the test", "Remove all metal objects and place earplugs", "Apply pressure to the radial artery site for 5 minutes after the test"], "answer": 0, "rationale": "Direct GI visualization requires bowel cleansing so the area can be visualized (clear liquids, NPO, bowel prep). \ue200filecite\ue202turn3file10\ue202L8-L10\ue201", "points": 1}, {"type": "mcq", "stem": "Which is an example of INDIRECT GI visualization?", "options": ["Colonoscopy", "Sigmoidoscopy", "Anoscopy", "X-ray enhanced with barium"], "answer": 3, "rationale": "Indirect GI visualization includes x-rays enhanced with a radiopaque substance such as barium. \ue200filecite\ue202turn3file10\ue202L15-L20\ue201", "points": 1}, {"type": "mcq", "stem": "A client is prescribed an imaging study that requires contrast media. Which safety consideration is MOST important?", "options": ["Assess for allergy history and risk of kidney injury; encourage hydration as ordered", "Instruct the client to avoid red meat and spinach for 72 hours", "Place the client on contact precautions", "Keep the client NPO for 24 hours after the test"], "answer": 0, "rationale": "Contrast media can cause allergic reactions and may impact kidney function; screening and safety measures are key. \ue200filecite\ue202turn3file14\ue202L1-L3\ue201 \ue200filecite\ue202turn4file8\ue202L12-L15\ue201", "points": 1}, {"type": "mcq", "stem": "A client receives sedation for a diagnostic procedure. Which discharge instruction is most appropriate?", "options": ["Drive yourself home once you feel awake.", "Avoid making important decisions for 24 hours and have a responsible adult accompany you.", "Resume alcohol intake to prevent hypoglycemia.", "Take a laxative and advance diet as tolerated immediately."], "answer": 1, "rationale": "Sedation can impair judgment and coordination; clients need supervision and must avoid driving/decisions until fully recovered (commonly 24 hours). \ue200filecite\ue202turn3file10\ue202L11-L14\ue201", "points": 1}, {"type": "mcq", "stem": "A client has BNP 180 pg/mL. How should the nurse interpret this result based on reference ranges provided?", "options": ["BNP is within expected limits.", "BNP is elevated and suggests possible heart failure.", "BNP is low and suggests fluid volume deficit.", "BNP indicates liver injury."], "answer": 1, "rationale": "BNP <100 is expected; higher values suggest heart failure. \ue200filecite\ue202turn2file2\ue202L24-L26\ue201 \ue200filecite\ue202turn4file13\ue202L6-L8\ue201", "points": 1}, {"type": "mcq", "stem": "A client on warfarin for atrial fibrillation has an INR of 1.3. What is the best interpretation?", "options": ["Therapeutic for AFib", "Subtherapeutic for AFib", "Critically high", "Normal for a mechanical valve"], "answer": 1, "rationale": "INR goal for AFib/DVT/PE is 2\u20133. An INR of 1.3 is subtherapeutic. \ue200filecite\ue202turn4file13\ue202L4-L8\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is reviewing a CBC. Which value is within the normal range?", "options": ["Platelets 90 \u00d710\u00b3/\u00b5L", "WBC 18 \u00d710\u2079/L", "Hemoglobin (female) 13 g/dL", "Hematocrit (male) 30%"], "answer": 2, "rationale": "Normal Hgb for adult women is 12\u201316 g/dL. \ue200filecite\ue202turn4file8\ue202L23-L28\ue201", "points": 1}, {"type": "sata", "stem": "Which findings are NORMAL for a fasting basic metabolic panel/chemistry? (Select all that apply.)", "options": ["Fasting glucose 88 mg/dL", "BUN 18 mg/dL", "Creatinine (female) 1.0 mg/dL", "Sodium 150 mEq/L", "Potassium 5.8 mEq/L"], "answer": [0, 1, 2], "rationale": "Normal fasting glucose 74\u2013100, BUN 10\u201320, creatinine female 0.5\u20131.1. Sodium 150 is high; potassium 5.8 is above normal 3.5\u20135. \ue200filecite\ue202turn4file8\ue202L5-L15\ue201", "points": 1}, {"type": "mcq", "stem": "The nurse identifies that a patient is at highest immediate risk for deterioration. Which patient should be assessed FIRST? (Use 'Who will crash first if I do nothing?')", "options": ["A client with potassium 6.3 mEq/L reporting palpitations", "A client with sodium 132 mEq/L who is alert and oriented", "A client with albumin 3.2 g/dL with poor appetite", "A client with triglycerides 170 mg/dL asking about diet changes"], "answer": 0, "rationale": "Critical hyperkalemia can rapidly cause dysrhythmias\u2014highest immediate crash risk. \ue200filecite\ue202turn4file8\ue202L5-L7\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is reviewing ABG reference ranges. Which value is within the expected range?", "options": ["pH 7.20", "PaO\u2082 90 mm/Hg", "PaCO\u2082 52 mm/Hg", "HCO\u2083 18 mEq/L"], "answer": 1, "rationale": "Expected ABG ranges include PaO\u2082 80\u2013100. \ue200filecite\ue202turn4file13\ue202L20-L23\ue201", "points": 1}, {"type": "mcq", "stem": "A client requires a biopsy. Which nursing statement best reflects the nurse\u2019s role regarding informed consent?", "options": ["\u201cI will explain the risks and benefits of the biopsy in detail.\u201d", "\u201cI can witness your signature after the provider explains the procedure and you have no unanswered questions.\u201d", "\u201cSign here so we can get started; you can ask questions later.\u201d", "\u201cYour family can sign for you even if you are alert.\u201d"], "answer": 1, "rationale": "The provider obtains informed consent; the nurse may witness the signature and verify understanding/voluntariness and that questions were answered.", "points": 1}, {"type": "mcq", "stem": "A client is ordered an ultrasound of the abdomen. Which instruction is commonly required to improve visualization?", "options": ["Remove all metal objects and medication patches.", "Drink fluids to maintain a full bladder if pelvic ultrasound is ordered.", "Eat a high-fiber meal the morning of the procedure.", "Take aspirin 1 hour before to prevent clotting."], "answer": 1, "rationale": "Many ultrasounds (especially pelvic) require a full bladder to improve visualization; instructions vary by organ studied. \ue200filecite\ue202turn3file14\ue202L14-L16\ue201", "points": 1}, {"type": "sata", "stem": "A nurse is assessing a patient with possible kidney dysfunction prior to contrast-enhanced CT. Which labs are most relevant? (Select all that apply.)", "options": ["BUN", "Creatinine", "GFR", "Troponin I", "Reticulocyte count"], "answer": [0, 1, 2], "rationale": "Renal function is assessed with BUN, creatinine, and GFR. \ue200filecite\ue202turn4file8\ue202L12-L15\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is collecting a sputum specimen for culture. Which instruction is most appropriate?", "options": ["Collect the specimen after the client eats breakfast.", "Rinse mouth with water first; then cough deeply to expectorate sputum into the sterile container.", "Collect saliva from the back of the throat using a tongue blade.", "Use suctioning; this task can be delegated to a UAP."], "answer": 1, "rationale": "Sputum should be from deep cough, not saliva; rinse mouth to reduce contamination. Suctioning is not delegated. \ue200filecite\ue202turn3file4\ue202L16-L18\ue201", "points": 1}, {"type": "mcq", "stem": "A client\u2019s stool specimen for ova and parasites is ordered. The nurse knows the minimum collection amount taught is:", "options": ["A smear on the card only", "1 inch of stool or 15\u201330 mL taken from multiple areas", "Only watery stool from the toilet bowl", "A full bedpan"], "answer": 1, "rationale": "For ova and parasites: about 1 inch or 15\u201330 mL from multiple areas. \ue200filecite\ue202turn4file15\ue202L6-L9\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is evaluating a client\u2019s readiness for a diagnostic procedure and identifies 'Anxiety' as a nursing diagnosis. Which supporting data best matches this diagnosis for diagnostic testing?", "options": ["Patient statement about wanting to know what is wrong", "Preprocedural medications that cause changes in sensorium", "Actual or perceived threat to biologic integrity because of invasive procedure, fidgeting, insomnia", "Decreased urine output and dry mucous membranes"], "answer": 2, "rationale": "Anxiety related to diagnostic testing is supported by perceived threat and behaviors such as fidgeting and insomnia. \ue200filecite\ue202turn3file7\ue202L18-L21\ue201", "points": 1}, {"type": "mcq", "stem": "A client is receiving a PET scan (nuclear imaging). Which explanation is accurate?", "options": ["It uses magnetic fields with no radiation exposure.", "It uses inhaled or injected radioisotopes to evaluate distribution/blood flow.", "It is an invasive procedure that withdraws CSF.", "It is an x-ray enhanced with barium swallowed."], "answer": 1, "rationale": "PET scan involves inhaled or injected radioisotopes and shows distribution related to blood flow/metabolic activity. \ue200filecite\ue202turn3file3\ue202L16-L22\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is reviewing a patient\u2019s urinalysis: RBC 6/hpf, leukocyte esterase positive, WBC 12/hpf. These findings are most consistent with:", "options": ["Normal urinalysis", "Possible urinary tract infection", "Dehydration only", "Diabetes mellitus"], "answer": 1, "rationale": "Normal urine WBC \u22644 and RBC \u22642, leukocyte esterase none. Elevations suggest infection/inflammation. \ue200filecite\ue202turn4file8\ue202L7-L17\ue201", "points": 1}, {"type": "mcq", "stem": "A patient has a change in level of consciousness shortly after returning from a sedated procedure. What is the nurse\u2019s priority action based on ABCs/LOC rule?", "options": ["Document and reassess in 30 minutes.", "Perform a focused airway/breathing assessment and apply oxygen as needed.", "Offer oral fluids to prevent dehydration.", "Call dietary to advance the diet."], "answer": 1, "rationale": "A sudden LOC change is a priority red flag; assess airway/breathing and intervene (oxygen, rapid response as indicated). (User's stored priority rules.)", "points": 1}, {"type": "num", "stem": "International time conversion: Convert midnight to military time (HHMM).", "options": [], "answer": "0000", "rationale": "Midnight is 00:00 in 24-hour time. \ue200filecite\ue202turn4file3\ue202L6-L8\ue201", "points": 1}, {"type": "mcq", "stem": "Which statement best defines computed tomography (CT) as taught?", "options": ["A diagnostic technique using magnetic fields and no radiation", "A painless, noninvasive x-ray procedure that distinguishes tissue density and produces 3D images", "A procedure that withdraws fluid from the thoracic cavity", "A direct visualization procedure requiring bowel prep and sedation"], "answer": 1, "rationale": "CT is a painless noninvasive x-ray procedure that distinguishes minor tissue density differences and produces a 3D image. \ue200filecite\ue202turn3file2\ue202L1-L15\ue201", "points": 1}, {"type": "sata", "stem": "A nurse is preparing to send any specimen to the lab. Which actions are essential for specimen handling? (Select all that apply.)", "options": ["Label with patient identifiers and time of collection", "Ensure the lid is secure to prevent spills/leaks", "Allow the specimen to sit at the bedside until the end of the shift", "Transport to the lab promptly when required (e.g., cultures)", "Document relevant observations about the specimen (e.g., abnormal appearance)"], "answer": [0, 1, 3, 4], "rationale": "Specimens should be labeled, secured, and transported promptly when required; documentation includes relevant assessments/abnormalities. \ue200filecite\ue202turn3file1\ue202L24-L30\ue201 \ue200filecite\ue202turn4file15\ue202L26-L40\ue201", "points": 1}];
+const TOTAL_MINUTES = 75;
+let started = false;
+let timerInt = null;
+let endAt = null;
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtTime(ms){
+  const t = Math.max(0, Math.floor(ms/1000));
+  const m = Math.floor(t/60);
+  const s = t%60;
+  return `${pad(m)}:${pad(s)}`;
+}
+
+function normalizeNum(s){
+  if(s===null || s===undefined) return "";
+  return String(s).trim().replace(/\s+/g,'');
+}
+
+function render() {
+  const examArea = document.getElementById('examArea');
+  examArea.innerHTML = "";
+  QUIZ.forEach((q, idx) => {
+    const num = idx+1;
+    const card = document.createElement('div');
+    card.className = "card";
+    card.id = "q_"+idx;
+    const head = document.createElement('div');
+    head.innerHTML = `<div class="row" style="justify-content:space-between; align-items:flex-start;">
+        <div class="qstem">${num}. ${q.stem}</div>
+        <div class="pill">${q.type.toUpperCase()}</div>
+      </div>`;
+    card.appendChild(head);
+
+    const body = document.createElement('div');
+    body.style.marginTop = "10px";
+
+    if(q.type === "mcq") {
+      q.options.forEach((opt, oi) => {
+        const div = document.createElement('div');
+        div.className = "opt";
+        div.innerHTML = `<label><input type="radio" name="q_${idx}" value="${oi}"> ${opt}</label>`;
+        body.appendChild(div);
+      });
+    } else if(q.type === "sata") {
+      q.options.forEach((opt, oi) => {
+        const div = document.createElement('div');
+        div.className = "opt";
+        div.innerHTML = `<label><input type="checkbox" name="q_${idx}" value="${oi}"> ${opt}</label>`;
+        body.appendChild(div);
+      });
+      const note = document.createElement('div');
+      note.className = "muted";
+      note.textContent = "Select all that apply.";
+      body.appendChild(note);
+    } else if(q.type === "num") {
+      const div = document.createElement('div');
+      div.innerHTML = `<input type="text" inputmode="decimal" name="q_${idx}" placeholder="Enter number">`;
+      body.appendChild(div);
+      const note = document.createElement('div');
+      note.className = "muted";
+      note.textContent = "Enter the value only (no units).";
+      body.appendChild(note);
+    }
+
+    card.appendChild(body);
+    examArea.appendChild(card);
+  });
+}
+
+function getAnswer(idx) {
+  const q = QUIZ[idx];
+  const name = `q_${idx}`;
+  if(q.type === "mcq") {
+    const sel = document.querySelector(`input[name="${name}"]:checked`);
+    return sel ? Number(sel.value) : null;
+  }
+  if(q.type === "sata") {
+    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(x=>Number(x.value)).sort((a,b)=>a-b);
+  }
+  if(q.type === "num") {
+    const inp = document.querySelector(`input[name="${name}"]`);
+    return inp ? normalizeNum(inp.value) : "";
+  }
+  return null;
+}
+
+function answersEqual(q, userAns) {
+  if(q.type === "mcq") return userAns === q.answer;
+  if(q.type === "sata") {
+    const correct = [...q.answer].sort((a,b)=>a-b);
+    const user = Array.isArray(userAns) ? userAns : [];
+    if(user.length !== correct.length) return false;
+    for(let i=0;i<correct.length;i++) if(user[i]!==correct[i]) return false;
+    return true;
+  }
+  if(q.type === "num") {
+    const correct = normalizeNum(q.answer);
+    const user = normalizeNum(userAns);
+    if(user === "") return false;
+    const c = Number(correct);
+    const u = Number(user);
+    if(!Number.isNaN(c) && !Number.isNaN(u)) {
+      return Math.abs(c-u) < 1e-9;
+    }
+    return user === correct;
+  }
+  return false;
+}
+
+function scoreExam() {
+  let earned = 0;
+  let possible = 0;
+  const perQ = [];
+  QUIZ.forEach((q, idx) => {
+    possible += (q.points || 1);
+    const ua = getAnswer(idx);
+    const ok = answersEqual(q, ua);
+    if(ok) earned += (q.points || 1);
+    perQ.push({ok, ua});
+  });
+  return {earned, possible, perQ};
+}
+
+function buildRationales(perQ) {
+  const wrap = document.getElementById('rationales');
+  wrap.innerHTML = "";
+  QUIZ.forEach((q, idx) => {
+    const num = idx+1;
+    const div = document.createElement('div');
+    div.className = "card";
+    const ok = perQ[idx].ok;
+    const badge = ok ? `<span class="pill good">Correct</span>` : `<span class="pill bad">Incorrect</span>`;
+    let ansTxt = "";
+    if(q.type==="mcq") {
+      ansTxt = q.options[q.answer];
+    } else if(q.type==="sata") {
+      ansTxt = q.answer.map(i=>q.options[i]).join("; ");
+    } else if(q.type==="num") {
+      ansTxt = String(q.answer);
+    }
+    div.innerHTML = `
+      <div class="row" style="justify-content:space-between; align-items:flex-start;">
+        <div>
+          <div class="qstem">${num}. ${q.stem}</div>
+          <div class="muted"><b>Correct answer:</b> ${ansTxt}</div>
+        </div>
+        <div>${badge}</div>
+      </div>
+      <details>
+        <summary>Rationale</summary>
+        <div style="margin-top:8px;">${q.rationale}</div>
+      </details>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function updateProgress() {
+  let answered = 0;
+  QUIZ.forEach((q, idx) => {
+    const ua = getAnswer(idx);
+    if(q.type==="mcq") { if(ua!==null) answered++; }
+    else if(q.type==="sata") { if(Array.isArray(ua) && ua.length>0) answered++; }
+    else if(q.type==="num") { if(String(ua||"").trim()!=="") answered++; }
+  });
+  const pct = Math.round((answered/QUIZ.length)*100);
+  document.getElementById('progbar').style.width = pct + "%";
+  document.getElementById('status').textContent = started ? `In progress • ${answered}/${QUIZ.length} answered` : "Not started";
+}
+
+function startExam() {
+  if(started) return;
+  started = true;
+  document.getElementById('startCard').style.display = "none";
+  document.getElementById('examArea').style.display = "block";
+  render();
+  updateProgress();
+  document.getElementById('status').textContent = "In progress";
+  const now = Date.now();
+  endAt = now + TOTAL_MINUTES*60*1000;
+  document.getElementById('timer').textContent = fmtTime(endAt-now);
+  timerInt = setInterval(() => {
+    const msLeft = endAt - Date.now();
+    document.getElementById('timer').textContent = fmtTime(msLeft);
+    updateProgress();
+    if(msLeft <= 0) {
+      clearInterval(timerInt);
+      submitExam(true);
+    }
+  }, 250);
+  document.addEventListener('change', updateProgress);
+  document.addEventListener('input', updateProgress);
+}
+
+function submitExam(auto=false) {
+  if(!started) return;
+  clearInterval(timerInt);
+  const result = scoreExam();
+  document.getElementById('submitCard').style.display = "block";
+  const pct = Math.round((result.earned/result.possible)*100);
+  document.getElementById('scoreLine').textContent = `Score: ${result.earned} / ${result.possible} (${pct}%)`;
+  document.getElementById('scoreDetail').textContent = auto ? "Auto-submitted (time expired)." : "Submitted.";
+  buildRationales(result.perQ);
+  document.getElementById('status').textContent = "Finished";
+  document.getElementById('timer').textContent = "00:00";
+  document.querySelectorAll('input').forEach(el => el.disabled = true);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function resetExam() {
+  if(!confirm("Reset will clear all answers. Continue?")) return;
+  started = false;
+  clearInterval(timerInt);
+  endAt = null;
+  document.getElementById('timer').textContent = "--:--";
+  document.getElementById('status').textContent = "Not started";
+  document.getElementById('progbar').style.width = "0%";
+  document.getElementById('submitCard').style.display = "none";
+  document.getElementById('examArea').style.display = "none";
+  document.getElementById('startCard').style.display = "block";
+  document.getElementById('examArea').innerHTML = "";
+  document.getElementById('rationales').innerHTML = "";
+  document.getElementById('rationales').style.display = "none";
+}
+
+document.getElementById('startBtn').addEventListener('click', startExam);
+document.getElementById('toggleRationalesBtn').addEventListener('click', () => {
+  const r = document.getElementById('rationales');
+  r.style.display = (r.style.display === "none") ? "block" : "none";
+});
+document.getElementById('resetBtn').addEventListener('click', resetExam);
+
+const submitBtn = document.createElement('button');
+submitBtn.className = "btn";
+submitBtn.textContent = "Submit Exam";
+submitBtn.style.position = "fixed";
+submitBtn.style.right = "16px";
+submitBtn.style.bottom = "16px";
+submitBtn.style.boxShadow = "0 4px 12px rgba(0,0,0,.15)";
+submitBtn.addEventListener('click', () => submitExam(false));
+document.body.appendChild(submitBtn);
+</script>
+</body>
+</html>

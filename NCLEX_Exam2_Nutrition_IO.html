@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>NCLEX-Style Exam 2: Nutrition + I&O + Enteral/Parenteral (Hard)</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background:#f6f6f7; }
+  header { background:#111827; color:#fff; padding:16px 20px; }
+  header h1 { margin:0; font-size:18px; }
+  header .sub { opacity:0.85; font-size:12px; margin-top:6px; }
+  main { max-width: 980px; margin: 18px auto; padding: 0 14px 30px; }
+  .card { background:#fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 16px; margin-bottom: 12px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { background:#111827; color:#fff; border:none; border-radius: 8px; padding:10px 14px; cursor:pointer; }
+  .btn.secondary { background:#374151; }
+  .btn.danger { background:#b91c1c; }
+  .pill { display:inline-block; background:#eef2ff; color:#3730a3; padding:4px 8px; border-radius: 999px; font-size:12px; }
+  .timer { font-weight:700; font-variant-numeric: tabular-nums; }
+  .qstem { font-weight:600; }
+  .muted { color:#6b7280; font-size:12px; }
+  .opt { margin: 6px 0; }
+  .opt label { cursor:pointer; }
+  input[type="text"], input[type="number"] { padding: 8px; border:1px solid #d1d5db; border-radius:8px; width: 220px; }
+  details { margin-top:10px; }
+  summary { cursor:pointer; font-weight:600; }
+  .score { font-size:18px; font-weight:800; }
+  .good { color:#047857; }
+  .bad { color:#b91c1c; }
+  .stickybar { position: sticky; top:0; z-index: 5; }
+  .progress { height: 8px; background:#e5e7eb; border-radius:999px; overflow:hidden; }
+  .progress > div { height: 100%; background:#111827; width:0%; }
+</style>
+</head>
+<body>
+<header class="stickybar">
+  <div class="row" style="align-items:center; justify-content:space-between;">
+    <div>
+      <h1>NCLEX-Style Exam 2: Nutrition + I&O + Enteral/Parenteral (Hard)</h1>
+      <div class="sub">Timed NCLEX-style exam • Works offline on Mac (Safari/Chrome)</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="pill">Time left: <span id="timer" class="timer">--:--</span></div>
+      <div class="muted" id="status">Not started</div>
+    </div>
+  </div>
+  <div style="margin-top:10px" class="progress"><div id="progbar"></div></div>
+</header>
+
+<main>
+  <div class="card" id="startCard">
+    <div class="row" style="justify-content:space-between; align-items:flex-start;">
+      <div>
+        <div class="pill">50 questions</div>
+        <div class="pill" style="margin-left:6px">75 minutes</div>
+        <p style="margin-top:10px">
+          Instructions:
+          <ul>
+            <li>Answer all questions. SATA questions are all-or-nothing scoring.</li>
+            <li>Numeric questions: enter the value only (no units). Decimals allowed when needed.</li>
+            <li>When time expires, the exam auto-submits.</li>
+          </ul>
+        </p>
+      </div>
+      <button class="btn" id="startBtn">Start Exam</button>
+    </div>
+  </div>
+
+  <div id="examArea" style="display:none;"></div>
+
+  <div class="card" id="submitCard" style="display:none;">
+    <div class="row" style="justify-content:space-between; align-items:center;">
+      <div>
+        <div class="score" id="scoreLine"></div>
+        <div class="muted" id="scoreDetail"></div>
+      </div>
+      <div class="row">
+        <button class="btn secondary" id="toggleRationalesBtn">Show/Hide Answer Key + Rationales</button>
+        <button class="btn danger" id="resetBtn">Reset Exam</button>
+      </div>
+    </div>
+    <div id="rationales" style="display:none; margin-top:14px;"></div>
+  </div>
+</main>
+
+<script>
+const QUIZ = [{"type": "mcq", "stem": "A post-op client has an order for 'Diet as tolerated (DAT)'. Which nursing action is most appropriate?", "options": ["Advance the diet automatically to regular diet on the next meal tray.", "Assess tolerance (e.g., nausea, vomiting, bloating) and progress the diet stepwise as tolerated.", "Keep the client NPO until a new provider order is written for each diet step.", "Provide only clear liquids for 7 days to prevent diarrhea."], "answer": 1, "rationale": "DAT is guided by nursing assessment; the nurse progresses diet based on tolerance (no increased gas/bloating/pain/cramping/diarrhea/vomiting). \ue200filecite\ue202turn3file19\ue202L1-L16\ue201", "points": 1}, {"type": "sata", "stem": "Which findings indicate a client is NOT tolerating advancement of diet? (Select all that apply.)", "options": ["Increased gas and bloating", "Cramping abdominal pain", "Diarrhea", "No nausea and stable vital signs", "Vomiting"], "answer": [0, 1, 2, 4], "rationale": "Diet intolerance includes gas, bloating, pain/cramping, diarrhea, and vomiting. \ue200filecite\ue202turn3file19\ue202L10-L12\ue201", "points": 1}, {"type": "mcq", "stem": "A clear liquid diet is ordered. Which item is appropriate?", "options": ["Milk", "Strained apple juice", "Cream of wheat", "Ice cream"], "answer": 1, "rationale": "Clear liquids include water, tea/coffee without milk, clear broth, ginger ale, strained juices (no pulp), and plain gelatin; no dairy. \ue200filecite\ue202turn3file19\ue202L16-L21\ue201", "points": 1}, {"type": "mcq", "stem": "A client is scheduled for a GI procedure tomorrow. Which clear liquid choice should the nurse discourage because it can be confused with blood?", "options": ["Grape popsicle (purple)", "Ginger ale", "Chicken broth", "Apple juice"], "answer": 0, "rationale": "Avoid red or purple clear liquids before/around GI procedures because they can mimic blood when vomited or passed. \ue200filecite\ue202turn3file19\ue202L22-L26\ue201", "points": 1}, {"type": "mcq", "stem": "A full liquid diet differs from a clear liquid diet because it includes:", "options": ["Raw vegetables", "Milk and yogurt", "Solid meats", "Only water and gelatin"], "answer": 1, "rationale": "Full liquid includes all clear liquids plus milk and yogurt. \ue200filecite\ue202turn3file19\ue202L32-L35\ue201", "points": 1}, {"type": "mcq", "stem": "A client is NPO. Which nursing intervention is particularly important?", "options": ["Encourage high-fiber foods", "Mouth care to keep oral mucosa moist and aid swallowing", "Restrict oral hygiene to once daily", "Hold all medications automatically"], "answer": 1, "rationale": "For NPO clients, mouth care is important to keep mucosa moist; NPO includes meds unless an order allows sips. \ue200filecite\ue202turn3file9\ue202L1-L10\ue201", "points": 1}, {"type": "sata", "stem": "The nurse is implementing interventions to stimulate appetite. Which actions are appropriate? (Select all that apply.)", "options": ["Provide familiar foods the client likes", "Offer small portions", "Schedule treatments immediately before meals", "Provide oral hygiene before meals", "Avoid isolating the client at mealtime"], "answer": [0, 1, 3, 4], "rationale": "Appetite stimulation includes familiar foods, small portions, oral hygiene before meals, avoiding isolation, and avoiding treatments before/after meals. \ue200filecite\ue202turn3file17\ue202L1-L10\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is reviewing nutrition labs. Which lab best reflects SHORTER-term changes in nutritional status?", "options": ["Albumin", "Prealbumin", "Cholesterol", "Sodium"], "answer": 1, "rationale": "Prealbumin reflects recent (short-term) changes in nutrition compared with albumin. \ue200filecite\ue202turn2file2\ue202L9-L12\ue201 \ue200filecite\ue202turn3file12\ue202L16-L18\ue201", "points": 1}, {"type": "sata", "stem": "Which factors place a client at increased risk for aspiration? (Select all that apply.)", "options": ["Neurologic conditions (e.g., stroke, dementia, Parkinson\u2019s)", "Sedative or muscle relaxant medications/anesthesia", "Being fed too quickly by another person", "Eating in a quiet environment", "Seizure disorder"], "answer": [0, 1, 2, 4], "rationale": "Aspiration risk increases with seizures, neurologic disorders, sedating meds/anesthesia, and being fed too fast. \ue200filecite\ue202turn4file17\ue202L27-L35\ue201", "points": 1}, {"type": "mcq", "stem": "During continuous tube feeding, the head of bed (HOB) should be maintained at what elevation to reduce aspiration risk?", "options": ["Flat (0 degrees)", "10 degrees", "30\u201345 degrees during feeding and for at least 1 hour after", "60\u201390 degrees for 24 hours"], "answer": 2, "rationale": "HOB 30\u201345\u00b0 during feeding and at least 1 hour after (including after meds) reduces aspiration. \ue200filecite\ue202turn4file6\ue202L1-L4\ue201", "points": 1}, {"type": "mcq", "stem": "Which action helps prevent clogged enteral feeding tubing?", "options": ["Flush the tube once daily with 5 mL water.", "Flush before and after each feeding and meds, or every 4 hours during continuous feeds, using about 30 mL water with a 60 mL piston syringe.", "Use cold formula to reduce bacterial growth.", "Add crushed tablets directly into the feeding bag."], "answer": 1, "rationale": "Prevent clogs by flushing before/after feedings and meds or q4h during continuous feeds with ~30 mL water using a 60 mL piston syringe; record flushes on I&O. \ue200filecite\ue202turn3file15\ue202L4-L9\ue201 \ue200filecite\ue202turn4file6\ue202L24-L28\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse checks gastric residuals during continuous tube feeding. Which action is correct when the residual is 200 mL?", "options": ["Discard the residual and continue feeding.", "Reinstate (reinstill) the gastric contents because it is less than 250 mL, then continue per policy.", "Hold the feeding for 4 hours and notify the provider immediately.", "Stop the feeding permanently."], "answer": 1, "rationale": "If residual is <250 mL, reinstate gastric content; higher residuals may require holding per policy. \ue200filecite\ue202turn4file18\ue202L6-L10\ue201", "points": 1}, {"type": "mcq", "stem": "A single gastric residual of 520 mL is obtained. What should the nurse do next?", "options": ["Reinstate and continue feeding", "Discard and increase the rate", "Hold the feeding and follow policy/provider notification", "Give a full bolus feeding to clear the tube"], "answer": 2, "rationale": "Do not feed if any single residual is >500 mL; hold and follow policy. \ue200filecite\ue202turn4file18\ue202L11-L15\ue201", "points": 1}, {"type": "sata", "stem": "Which statements about enteral formula hang times are correct? (Select all that apply.)", "options": ["Open systems should be limited to 12 hours hang time.", "Closed systems (1 L) can be hung up to 48 hours if sterile technique is used.", "Formula should be refrigerated immediately before administration to prevent diarrhea.", "Formula should be room temperature when administered.", "Change delivery set/equipment every 24 hours in acute care."], "answer": [0, 1, 3, 4], "rationale": "Open systems: hang \u226412 hrs; closed system (1 L) can hang 48 hrs with sterile technique; formula should be room temp; equipment is changed every 24 hrs in acute care. \ue200filecite\ue202turn4file6\ue202L9-L20\ue201 \ue200filecite\ue202turn4file9\ue202L8-L15\ue201", "points": 1}, {"type": "mcq", "stem": "A client is receiving TPN. Which statement by the nurse is most accurate?", "options": ["TPN can be stopped abruptly once the client starts eating.", "TPN must be administered through a central line due to high glucose concentration.", "TPN is an isotonic solution that can be given through a peripheral IV.", "Blood glucose monitoring is unnecessary unless the client has diabetes."], "answer": 1, "rationale": "TPN has high dextrose and requires a central line; it cannot be stopped suddenly due to hypoglycemia risk and requires glucose monitoring. \ue200filecite\ue202turn3file13\ue202L13-L21\ue201", "points": 1}, {"type": "mcq", "stem": "Which complication is the nurse preventing by tapering TPN rather than stopping it suddenly?", "options": ["Hyperkalemia", "Hypoglycemia", "Pulmonary edema", "Hyponatremia"], "answer": 1, "rationale": "Stopping TPN abruptly can cause hypoglycemia because insulin secretion may remain high. \ue200filecite\ue202turn3file13\ue202L14-L20\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is teaching about PPN. Which statement is correct?", "options": ["PPN requires a central line because glucose concentration is high.", "PPN can be given peripherally when glucose concentration is less than 10% (isotonic).", "PPN is designed for long-term nutrition support over months.", "PPN does not require an infusion pump."], "answer": 1, "rationale": "PPN can run through a peripheral vein because glucose concentration is <10% (isotonic) and is for short-term use; use an IV pump. \ue200filecite\ue202turn3file13\ue202L3-L7\ue201 \ue200filecite\ue202turn3file13\ue202L26-L28\ue201", "points": 1}, {"type": "num", "stem": "Calorie count: A meal contains 7 g protein, 4 g carbohydrate, 10 g fat, and 6 g alcohol. How many total calories does this meal provide?", "options": [], "answer": "176", "rationale": "Protein 7\u00d74=28; carbs 4\u00d74=16; fat 10\u00d79=90; alcohol 6\u00d77=42. Total = 28+16+90+42 = 176? Wait compute: 28+16=44; 44+90=134; 134+42=176. \ue200filecite\ue202turn4file7\ue202L1-L6\ue201 \ue200filecite\ue202turn4file11\ue202L30-L33\ue201", "points": 1}, {"type": "num", "stem": "A patient on a 1 000 mL/day fluid restriction drank 1 cup coffee at breakfast, 6 oz lemonade at lunch, 1 cup broth soup at lunch, 1 cup coffee at supper, and took pills with 4 oz water in the morning and 4 oz water in the evening. Total intake in mL? (Use: 1 cup = 240 mL; 1 oz = 30 mL.)", "options": [], "answer": "1140", "rationale": "Coffee: 240+240=480; lemonade 6 oz=180; broth 240; water with pills 8 oz=240. Total = 480+180+240+240 = 1 140? Wait: broth soup is 1 cup=240 yes. Let's recalc: coffee breakfast 240, lunch fluids: lemonade 180 + broth 240 =420, supper coffee 240, meds water 240. Total = 240+420+240+240 = 1 140 mL \u2192 exceeds 1 000. \ue200filecite\ue202turn4file14\ue202L1-L4\ue201", "points": 1}, {"type": "mcq", "stem": "Using the previous scenario (total intake 1 140 mL), has the patient stayed within a 1 000 mL fluid restriction?", "options": ["Yes", "No", "Maybe", "He needed more fluid"], "answer": 1, "rationale": "1 140 mL exceeds the 1 000 mL restriction. \ue200filecite\ue202turn4file14\ue202L1-L8\ue201", "points": 1}, {"type": "mcq", "stem": "A home-care client must mix an oral potassium supplement with 120 mL of water/juice. Using household measuring cups, which instruction is correct? (1 cup = 240 mL.)", "options": ["1/2 cup", "1/3 cup", "1/4 cup", "1 cup"], "answer": 0, "rationale": "120 mL is half of 240 mL, so 1/2 cup. \ue200filecite\ue202turn4file14\ue202L9-L14\ue201", "points": 1}, {"type": "num", "stem": "Tube feeding hourly rate: Order is 1 000 mL of Jevity to infuse over 10 hours. What is the hourly rate (mL/hr)?", "options": [], "answer": "100", "rationale": "1 000 \u00f7 10 = 100 mL/hr. \ue200filecite\ue202turn4file7\ue202L35-L37\ue201", "points": 1}, {"type": "num", "stem": "Tube feeding hourly rate: Order is 250 mL of Jevity to infuse over 4 hours. Hourly rate (mL/hr)?", "options": [], "answer": "62.5", "rationale": "250 \u00f7 4 = 62.5 mL/hr. \ue200filecite\ue202turn4file7\ue202L37-L38\ue201", "points": 1}, {"type": "num", "stem": "A nurse is documenting intake. A client receives a 120 mL cup of ice chips. How many mL should be recorded as intake?", "options": [], "answer": "60", "rationale": "Ice chips are recorded as 50% of the container volume: 120 mL \u00d7 0.5 = 60 mL. \ue200filecite\ue202turn4file17\ue202L8-L10\ue201", "points": 1}, {"type": "sata", "stem": "Which items count as FLUID INTAKE for I&O documentation? (Select all that apply.)", "options": ["Jello", "Ice cream", "Pureed mashed potatoes", "Tube feedings", "IV medications", "Chicken soup with chunks of chicken and noodles"], "answer": [0, 1, 3, 4], "rationale": "Intake includes foods that become liquid at room temp (jello, ice cream), tube feedings, IV meds/fluids, and ice chips (50%). Pureed foods and chunky soups are not counted. \ue200filecite\ue202turn4file5\ue202L1-L10\ue201 \ue200filecite\ue202turn4file17\ue202L10-L16\ue201", "points": 1}, {"type": "sata", "stem": "Which items count as measurable FLUID OUTPUT for I&O? (Select all that apply.)", "options": ["Urine in a graduated hat", "Emesis measured in a basin", "JP drain output measured in the bulb", "Wound drainage absorbed in a dressing", "Chest tube drainage in the collection chamber", "Diarrhea that is 100% liquid and measured"], "answer": [0, 1, 2, 4, 5], "rationale": "Output includes measurable urine, vomiting, and measurable tube/drainage (JP, chest tube, NGT suction, wound vac) and fully liquid diarrhea that can be measured. Drainage on dressings isn\u2019t measurable. \ue200filecite\ue202turn4file5\ue202L11-L17\ue201 \ue200filecite\ue202turn4file17\ue202L17-L23\ue201", "points": 1}, {"type": "mcq", "stem": "When educating a client about MyPlate/dietary guidance, which recommendation aligns with the information taught?", "options": ["Aim for added sugars to make up about 25% of calories.", "Limit sodium intake to less than 2 300 mg/day.", "Increase trans fats to improve HDL.", "Avoid all whole grains."], "answer": 1, "rationale": "Teaching included limiting added sugar <10% calories, saturated fats <10%, and sodium <2 300 mg/day. \ue200filecite\ue202turn4file12\ue202L22-L24\ue201", "points": 1}, {"type": "mcq", "stem": "Which vitamins are fat-soluble (can be stored in the body)?", "options": ["B and C", "A, D, E, K", "C and K", "A and C only"], "answer": 1, "rationale": "Fat-soluble vitamins are A, D, E, and K; water-soluble are B and C. \ue200filecite\ue202turn4file11\ue202L8-L11\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is teaching about minerals. Which is considered a macromineral (needed >100 mg/day)?", "options": ["Iron", "Iodine", "Calcium", "Zinc"], "answer": 2, "rationale": "Macrominerals include calcium, phosphorus, magnesium, chloride, and sulfur. \ue200filecite\ue202turn4file11\ue202L16-L19\ue201", "points": 1}, {"type": "mcq", "stem": "Which deficiency is most associated with goiter?", "options": ["Iron deficiency", "Iodine deficiency", "Calcium deficiency", "Vitamin C deficiency"], "answer": 1, "rationale": "Goiter is associated with iodine deficiency. \ue200filecite\ue202turn4file11\ue202L22-L24\ue201", "points": 1}, {"type": "mcq", "stem": "Which statement about complementary proteins is correct?", "options": ["They require eating only animal proteins.", "They combine plant foods deficient in certain essential amino acids with complementary plant/animal proteins.", "They are unnecessary because the body makes all amino acids.", "They apply only to fats."], "answer": 1, "rationale": "Complementary proteins combine a vegetable deficient in essential amino acids with another vegetable or animal protein to improve amino acid profile. \ue200filecite\ue202turn4file2\ue202L9-L11\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is providing oral care for a client with an NGT. Which frequency is appropriate per notes provided?", "options": ["Once daily", "Every 2\u20134 hours", "Only when the client requests it", "Every 12 hours"], "answer": 1, "rationale": "Oral hygiene is recommended every 2\u20134 hours; lubricate lips and clean/lubricate nares. \ue200filecite\ue202turn3file18\ue202L1-L6\ue201", "points": 1}, {"type": "mcq", "stem": "A client has a gastrostomy stoma. Which care is appropriate?", "options": ["Clean the stoma once a day with mild soap and warm water; dry thoroughly.", "Scrub the stoma every shift with peroxide.", "Keep the area moist under an occlusive dressing.", "Apply topical antibiotics routinely without an order."], "answer": 0, "rationale": "Stoma care: clean daily with mild soap/warm water and dry; split 4\u00d74 under flange as needed; topical antibiotics as ordered; monitor for infection. \ue200filecite\ue202turn3file18\ue202L8-L13\ue201", "points": 1}, {"type": "mcq", "stem": "For continuous enteral feedings, gastric residuals are typically checked:", "options": ["Once daily", "Every 4\u20136 hours (or as ordered)", "Only when the client vomits", "Every 12 hours"], "answer": 1, "rationale": "Residuals are checked every 4\u20136 hours during continuous feeds (or as ordered). \ue200filecite\ue202turn4file18\ue202L2-L5\ue201", "points": 1}, {"type": "sata", "stem": "Which are appropriate strategies to prevent diarrhea with enteral feedings? (Select all that apply.)", "options": ["Start feeding at a slow rate", "Change delivery set every 24 hours", "Prevent contamination (refrigerate leftover formula as directed)", "Hang open-system formula for 24 hours", "Use aseptic technique if immunocompromised"], "answer": [0, 1, 2, 4], "rationale": "Diarrhea prevention includes slow start, changing delivery set q24h, preventing contamination (refrigerate leftover), limiting hang time for open systems, and aseptic technique if immunocompromised. \ue200filecite\ue202turn3file15\ue202L17-L28\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is planning free-water supplementation for a tube-feeding client. The guideline noted is:", "options": ["8 oz every 8 hours in addition to flushes (as ordered)", "1 L every hour", "No additional water is ever given with tube feeds", "Only IV fluids count for hydration"], "answer": 0, "rationale": "Notes indicate free water 8 oz every 8 hours in addition to flushes; count in I&O and clarify if not ordered. \ue200filecite\ue202turn4file18\ue202L17-L21\ue201", "points": 1}, {"type": "mcq", "stem": "A tube-feeding client develops coughing and vomiting during feeding. What is the nurse\u2019s BEST immediate action?", "options": ["Increase the rate to finish sooner.", "Turn off the feeding and assess the client.", "Place the client flat to rest.", "Give an antidiarrheal and continue feeding."], "answer": 1, "rationale": "If signs of aspiration/complication occur (coughing, vomiting), stop the feeding and assess. \ue200filecite\ue202turn4file6\ue202L1-L4\ue201", "points": 1}, {"type": "sata", "stem": "A client is started on TPN via central line. Which monitoring is expected? (Select all that apply.)", "options": ["Vital signs about every 4 hours", "Blood glucose about every 6 hours", "Daily weights", "Hang the same bag for 48 hours if unopened", "Use an IV pump"], "answer": [0, 1, 2, 4], "rationale": "TPN: IV pump; hang for 24 hours; VS q4h; blood sugars q6h; daily weights. \ue200filecite\ue202turn3file13\ue202L26-L33\ue201", "points": 1}, {"type": "mcq", "stem": "TPN solutions often require an in-line filter because:", "options": ["The solution is hypotonic", "Glucose can crystallize and should not infuse as particles", "It prevents hypokalemia", "It warms the formula to room temperature"], "answer": 1, "rationale": "High dextrose can crystallize; an in-line filter is used to prevent infusion of particles. \ue200filecite\ue202turn3file13\ue202L33-L35\ue201", "points": 1}, {"type": "mcq", "stem": "A client is gaining 6 lb in one week after starting nutrition support. How should the nurse interpret this?", "options": ["Expected and desired", "Too rapid; weight gain should be less than 3 lb/week", "Indicates malnutrition worsening", "Shows adequate protein intake only"], "answer": 1, "rationale": "Guideline: weight gain should be <3 lb/week; faster is not safe and may indicate fluid overload. \ue200filecite\ue202turn3file13\ue202L32-L33\ue201", "points": 1}, {"type": "mcq", "stem": "Central line dressing changes for a client receiving TPN are typically performed:", "options": ["Every shift", "Once a week (per policy)", "Every 3\u20135 days", "Only when visibly soiled"], "answer": 1, "rationale": "For central line TPN, dressing changes are typically once a week; peripheral lines are changed every 3\u20135 days depending on policy. \ue200filecite\ue202turn3file13\ue202L29-L31\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is calculating fluid balance. Intake exceeds output over 24 hours. The nurse should be most concerned about:", "options": ["Positive balance and possible fluid overload", "Negative balance and hypovolemia", "Normal balance and dehydration", "No clinical implications"], "answer": 0, "rationale": "More intake than output is a positive balance and may indicate fluid overload. \ue200filecite\ue202turn4file17\ue202L24-L27\ue201", "points": 1}, {"type": "num", "stem": "An 8-hour shift intake includes: 3 cups coffee, 4 oz orange juice, 3/4 cup milk, 8 oz tomato soup, 1/2 cup jello, 2 cups water, and 750 mL NS IV. Total intake in mL? (Use: 1 cup=240 mL; 1 oz=30 mL.)", "options": [], "answer": "2610", "rationale": "Coffee 3 cups=720; OJ 4 oz=120; milk 0.75 cup=180; soup 8 oz=240; jello 0.5 cup=120; water 2 cups=480; IV 750. Total=720+120+180+240+120+480+750=2 610 mL. \ue200filecite\ue202turn4file14\ue202L15-L27\ue201", "points": 1}, {"type": "mcq", "stem": "A client must restrict fluids to 2 L/day and uses measuring cups at home. Approximately how many cups is 2 L? (1 cup = 240 mL.)", "options": ["8 cups", "8.3 cups (8 and 1/3 cups)", "12 cups", "12.3 cups (12 and 1/3 cups)"], "answer": 1, "rationale": "2 000 mL \u00f7 240 mL/cup = 8.33 cups. \ue200filecite\ue202turn4file14\ue202L28-L33\ue201", "points": 1}, {"type": "mcq", "stem": "Which statement about enteral formulas is correct?", "options": ["Closed systems are powder formulas mixed at bedside.", "Closed systems often come as prefilled bags/bottles; typical volume about 1 L.", "Open systems can safely hang for 48 hours without sterile technique.", "Protein content is the least important macronutrient consideration."], "answer": 1, "rationale": "Closed systems are prefilled (often 1 L) and may hang longer with sterile technique; open systems have shorter hang times. Protein is noted as most critical. \ue200filecite\ue202turn4file9\ue202L6-L13\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is monitoring a client newly started on tube feeding. How often should blood sugars typically be checked per the notes?", "options": ["Every hour", "Once a shift", "Once daily", "Only if the client has diabetes"], "answer": 1, "rationale": "Notes indicate checking blood sugars once a shift when new to tube feeding. \ue200filecite\ue202turn4file6\ue202L13-L16\ue201", "points": 1}, {"type": "mcq", "stem": "Reusable feeding equipment in acute care (graduated cylinder, 60 mL syringe, feeding bag) should be:", "options": ["Rinsed weekly and reused indefinitely", "Washed with soap and water and changed every 24 hours", "Sterilized in an autoclave after each use", "Discarded after each flush"], "answer": 1, "rationale": "Reusable feeding equipment is washed with soap and water and changed every 24 hours in acute care. \ue200filecite\ue202turn4file6\ue202L18-L20\ue201", "points": 1}, {"type": "mcq", "stem": "A nurse is calculating basal metabolic rate (BMR). Which statement matches the reference provided?", "options": ["Men: 1 calorie/kg/hr; Women: 0.9 calorie/kg/hr", "Men: 0.9 calorie/kg/hr; Women: 1 calorie/kg/hr", "BMR equals total calories consumed yesterday", "BMR accounts for about 90% of total body requirements"], "answer": 0, "rationale": "Reference: ~1 calorie/kg/hr for men and ~0.9 calorie/kg/hr for women; BMR accounts for about half of total requirements. \ue200filecite\ue202turn4file12\ue202L1-L9\ue201", "points": 1}, {"type": "mcq", "stem": "Which age group is at higher risk for fluid imbalance because of body water composition?", "options": ["Older adults", "Infants", "Adolescents", "Middle-aged adults"], "answer": 1, "rationale": "Infants have greater risk for fluid imbalance due to body water composition. \ue200filecite\ue202turn3file16\ue202L20-L22\ue201", "points": 1}, {"type": "mcq", "stem": "An adolescent client asks why they need more calcium. The nurse\u2019s best response is based on which rationale?", "options": ["They have decreased taste and smell.", "They have major bone growth during growth spurts and need increased calcium.", "They require fewer calories due to decreased activity.", "They need iron supplementation starting at 6 months."], "answer": 1, "rationale": "Adolescents have growth spurts and major bone growth, increasing calcium needs. \ue200filecite\ue202turn3file16\ue202L24-L27\ue201", "points": 1}];
+const TOTAL_MINUTES = 75;
+let started = false;
+let timerInt = null;
+let endAt = null;
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtTime(ms){
+  const t = Math.max(0, Math.floor(ms/1000));
+  const m = Math.floor(t/60);
+  const s = t%60;
+  return `${pad(m)}:${pad(s)}`;
+}
+
+function normalizeNum(s){
+  if(s===null || s===undefined) return "";
+  return String(s).trim().replace(/\s+/g,'');
+}
+
+function render() {
+  const examArea = document.getElementById('examArea');
+  examArea.innerHTML = "";
+  QUIZ.forEach((q, idx) => {
+    const num = idx+1;
+    const card = document.createElement('div');
+    card.className = "card";
+    card.id = "q_"+idx;
+    const head = document.createElement('div');
+    head.innerHTML = `<div class="row" style="justify-content:space-between; align-items:flex-start;">
+        <div class="qstem">${num}. ${q.stem}</div>
+        <div class="pill">${q.type.toUpperCase()}</div>
+      </div>`;
+    card.appendChild(head);
+
+    const body = document.createElement('div');
+    body.style.marginTop = "10px";
+
+    if(q.type === "mcq") {
+      q.options.forEach((opt, oi) => {
+        const div = document.createElement('div');
+        div.className = "opt";
+        div.innerHTML = `<label><input type="radio" name="q_${idx}" value="${oi}"> ${opt}</label>`;
+        body.appendChild(div);
+      });
+    } else if(q.type === "sata") {
+      q.options.forEach((opt, oi) => {
+        const div = document.createElement('div');
+        div.className = "opt";
+        div.innerHTML = `<label><input type="checkbox" name="q_${idx}" value="${oi}"> ${opt}</label>`;
+        body.appendChild(div);
+      });
+      const note = document.createElement('div');
+      note.className = "muted";
+      note.textContent = "Select all that apply.";
+      body.appendChild(note);
+    } else if(q.type === "num") {
+      const div = document.createElement('div');
+      div.innerHTML = `<input type="text" inputmode="decimal" name="q_${idx}" placeholder="Enter number">`;
+      body.appendChild(div);
+      const note = document.createElement('div');
+      note.className = "muted";
+      note.textContent = "Enter the value only (no units).";
+      body.appendChild(note);
+    }
+
+    card.appendChild(body);
+    examArea.appendChild(card);
+  });
+}
+
+function getAnswer(idx) {
+  const q = QUIZ[idx];
+  const name = `q_${idx}`;
+  if(q.type === "mcq") {
+    const sel = document.querySelector(`input[name="${name}"]:checked`);
+    return sel ? Number(sel.value) : null;
+  }
+  if(q.type === "sata") {
+    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(x=>Number(x.value)).sort((a,b)=>a-b);
+  }
+  if(q.type === "num") {
+    const inp = document.querySelector(`input[name="${name}"]`);
+    return inp ? normalizeNum(inp.value) : "";
+  }
+  return null;
+}
+
+function answersEqual(q, userAns) {
+  if(q.type === "mcq") return userAns === q.answer;
+  if(q.type === "sata") {
+    const correct = [...q.answer].sort((a,b)=>a-b);
+    const user = Array.isArray(userAns) ? userAns : [];
+    if(user.length !== correct.length) return false;
+    for(let i=0;i<correct.length;i++) if(user[i]!==correct[i]) return false;
+    return true;
+  }
+  if(q.type === "num") {
+    const correct = normalizeNum(q.answer);
+    const user = normalizeNum(userAns);
+    if(user === "") return false;
+    const c = Number(correct);
+    const u = Number(user);
+    if(!Number.isNaN(c) && !Number.isNaN(u)) {
+      return Math.abs(c-u) < 1e-9;
+    }
+    return user === correct;
+  }
+  return false;
+}
+
+function scoreExam() {
+  let earned = 0;
+  let possible = 0;
+  const perQ = [];
+  QUIZ.forEach((q, idx) => {
+    possible += (q.points || 1);
+    const ua = getAnswer(idx);
+    const ok = answersEqual(q, ua);
+    if(ok) earned += (q.points || 1);
+    perQ.push({ok, ua});
+  });
+  return {earned, possible, perQ};
+}
+
+function buildRationales(perQ) {
+  const wrap = document.getElementById('rationales');
+  wrap.innerHTML = "";
+  QUIZ.forEach((q, idx) => {
+    const num = idx+1;
+    const div = document.createElement('div');
+    div.className = "card";
+    const ok = perQ[idx].ok;
+    const badge = ok ? `<span class="pill good">Correct</span>` : `<span class="pill bad">Incorrect</span>`;
+    let ansTxt = "";
+    if(q.type==="mcq") {
+      ansTxt = q.options[q.answer];
+    } else if(q.type==="sata") {
+      ansTxt = q.answer.map(i=>q.options[i]).join("; ");
+    } else if(q.type==="num") {
+      ansTxt = String(q.answer);
+    }
+    div.innerHTML = `
+      <div class="row" style="justify-content:space-between; align-items:flex-start;">
+        <div>
+          <div class="qstem">${num}. ${q.stem}</div>
+          <div class="muted"><b>Correct answer:</b> ${ansTxt}</div>
+        </div>
+        <div>${badge}</div>
+      </div>
+      <details>
+        <summary>Rationale</summary>
+        <div style="margin-top:8px;">${q.rationale}</div>
+      </details>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function updateProgress() {
+  let answered = 0;
+  QUIZ.forEach((q, idx) => {
+    const ua = getAnswer(idx);
+    if(q.type==="mcq") { if(ua!==null) answered++; }
+    else if(q.type==="sata") { if(Array.isArray(ua) && ua.length>0) answered++; }
+    else if(q.type==="num") { if(String(ua||"").trim()!=="") answered++; }
+  });
+  const pct = Math.round((answered/QUIZ.length)*100);
+  document.getElementById('progbar').style.width = pct + "%";
+  document.getElementById('status').textContent = started ? `In progress • ${answered}/${QUIZ.length} answered` : "Not started";
+}
+
+function startExam() {
+  if(started) return;
+  started = true;
+  document.getElementById('startCard').style.display = "none";
+  document.getElementById('examArea').style.display = "block";
+  render();
+  updateProgress();
+  document.getElementById('status').textContent = "In progress";
+  const now = Date.now();
+  endAt = now + TOTAL_MINUTES*60*1000;
+  document.getElementById('timer').textContent = fmtTime(endAt-now);
+  timerInt = setInterval(() => {
+    const msLeft = endAt - Date.now();
+    document.getElementById('timer').textContent = fmtTime(msLeft);
+    updateProgress();
+    if(msLeft <= 0) {
+      clearInterval(timerInt);
+      submitExam(true);
+    }
+  }, 250);
+  document.addEventListener('change', updateProgress);
+  document.addEventListener('input', updateProgress);
+}
+
+function submitExam(auto=false) {
+  if(!started) return;
+  clearInterval(timerInt);
+  const result = scoreExam();
+  document.getElementById('submitCard').style.display = "block";
+  const pct = Math.round((result.earned/result.possible)*100);
+  document.getElementById('scoreLine').textContent = `Score: ${result.earned} / ${result.possible} (${pct}%)`;
+  document.getElementById('scoreDetail').textContent = auto ? "Auto-submitted (time expired)." : "Submitted.";
+  buildRationales(result.perQ);
+  document.getElementById('status').textContent = "Finished";
+  document.getElementById('timer').textContent = "00:00";
+  document.querySelectorAll('input').forEach(el => el.disabled = true);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function resetExam() {
+  if(!confirm("Reset will clear all answers. Continue?")) return;
+  started = false;
+  clearInterval(timerInt);
+  endAt = null;
+  document.getElementById('timer').textContent = "--:--";
+  document.getElementById('status').textContent = "Not started";
+  document.getElementById('progbar').style.width = "0%";
+  document.getElementById('submitCard').style.display = "none";
+  document.getElementById('examArea').style.display = "none";
+  document.getElementById('startCard').style.display = "block";
+  document.getElementById('examArea').innerHTML = "";
+  document.getElementById('rationales').innerHTML = "";
+  document.getElementById('rationales').style.display = "none";
+}
+
+document.getElementById('startBtn').addEventListener('click', startExam);
+document.getElementById('toggleRationalesBtn').addEventListener('click', () => {
+  const r = document.getElementById('rationales');
+  r.style.display = (r.style.display === "none") ? "block" : "none";
+});
+document.getElementById('resetBtn').addEventListener('click', resetExam);
+
+const submitBtn = document.createElement('button');
+submitBtn.className = "btn";
+submitBtn.textContent = "Submit Exam";
+submitBtn.style.position = "fixed";
+submitBtn.style.right = "16px";
+submitBtn.style.bottom = "16px";
+submitBtn.style.boxShadow = "0 4px 12px rgba(0,0,0,.15)";
+submitBtn.addEventListener('click', () => submitExam(false));
+document.body.appendChild(submitBtn);
+</script>
+</body>
+</html>
